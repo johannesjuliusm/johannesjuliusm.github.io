@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <title>{title}</title>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav aria-label="Main navigation">
+      <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>
+        About
+      </a>
+
+      <a href="/projects" aria-current={currentPath === '/projects' ? 'page' : undefined}>
+        Projects
+      </a>
+
+      <a href="/2026" aria-current={currentPath === '/2026' ? 'page' : undefined}>
+        2026
+      </a>
+    </nav>
+
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>
