@@ -1,0 +1,23 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getYearReviews } from '../lib/year-in-review';
+
+export async function getStaticPaths() {
+  return (await getYearReviews()).map(({ year, review }) => ({
+    params: { year },
+    props: { review },
+  }));
+}
+
+const { review } = Astro.props as { review: CollectionEntry<'yearInReview'> };
+const year = Astro.params.year!;
+const { Content } = await render(review);
+---
+
+<BaseLayout title={year} description={`Things I'm thankful for in ${year}.`}>
+  <div class="year-review">
+    <p>Things I'm thankful for.</p>
+    <Content />
+  </div>
+</BaseLayout>

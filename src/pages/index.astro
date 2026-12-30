@@ -1,8 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCarousel from '../components/ProjectCarousel.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import { featuredProjects } from '../lib/projects';
+const projects = await featuredProjects();
 ---
-
-<BaseLayout title="About">
-  <h1>About</h1>
-  <p>Welcome to my personal website.</p>
+<BaseLayout title="About" description="About Your Name." customHeading>
+  <section class="intro" aria-labelledby="about">
+    <h1 id="about">About</h1>
+    <div class="intro-copy">
+      <p>[A concise introduction to who you are, what you do and what drives your work.]</p>
+      <p>[A short second paragraph, if needed, to give context to the ideas and interests connecting your work.]</p>
+      <ContactLinks />
+    </div>
+  </section>
+  <ProjectCarousel {projects} />
+  <ContactLinks slot="footer" />
 </BaseLayout>

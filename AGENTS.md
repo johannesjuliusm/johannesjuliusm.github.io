@@ -1,12 +1,14 @@
 ## Development
 
-When starting the dev server, use background mode:
+Use the project's npm scripts and the Astro version pinned by package-lock.json.
+Run the development server in a separate terminal or managed background task:
 
 ```
-astro dev --background
+npm run dev
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Stop the server using its terminal or process manager. Run `npm run build` and
+`npm test` before returning or publishing changes.
 
 ## Documentation
 
@@ -20,3 +22,8 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+## Design guidelines
+
+Before making design or user interface decisions, consult
+`docs/design_philosophy.md` and follow its principles.

@@ -1,0 +1,46 @@
+---
+import type { Project } from '../lib/projects';
+interface Props { project: Project; priority?: boolean; duplicate?: boolean }
+const { project, priority = false, duplicate = false } = Astro.props;
+const { cover, coverAlt, video, mediaPosition } = project.data;
+const poster = cover || '/images/project-placeholder.webp';
+const alt = cover ? (coverAlt ?? '') : 'Temporary sample photograph of an architectural interior';
+---
+<div class="project-media" style={`--media-position: ${mediaPosition}`}>
+  <img src={poster} alt={alt} width="1200" height="800" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" />
+  {video && <><video data-project-video data-src={video} poster={poster} muted loop playsinline preload="none" aria-label={coverAlt || project.data.title}></video><button class="video-toggle" type="button" tabindex={duplicate ? -1 : undefined} aria-label="Play video" hidden>Play</button></>}
+</div>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  for (const media of document.querySelectorAll<HTMLElement>('.project-media:has(video[data-project-video])')) {
+    const video = media.querySelector<HTMLVideoElement>('video')!;
+    const control = media.querySelector<HTMLButtonElement>('.video-toggle')!;
+    let userPaused = false;
+    let visible = false;
+    function setButton() {
+      control.textContent = video.paused ? 'Play' : 'Pause';
+      control.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    }
+    function playVideo() {
+      if (!video.src) video.src = video.dataset.src || '';
+      video.play().catch(setButton);
+    }
+    function update() {
+      if (visible && !userPaused && !reducedMotion.matches) playVideo();
+      else video.pause();
+      if (reducedMotion.matches) media.classList.remove('video-playing');
+      setButton();
+    }
+    video.addEventListener('play', setButton);
+    video.addEventListener('pause', setButton);
+    video.addEventListener('playing', () => media.classList.add('video-playing'));
+    control.hidden = false;
+    control.addEventListener('click', () => {
+      if (video.paused) { userPaused = false; playVideo(); }
+      else { userPaused = true; video.pause(); }
+    });
+    new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= 0.4; update(); }, { threshold: 0.4 }).observe(media);
+    reducedMotion.addEventListener('change', update);
+  }
+</script>

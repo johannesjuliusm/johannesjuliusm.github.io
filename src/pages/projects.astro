@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { allProjects } from '../lib/projects';
+const projects = await allProjects();
 ---
-
-<BaseLayout title="Projects">
+<BaseLayout title="Projects" description="Projects by Your Name." customHeading>
   <h1>Projects</h1>
-  <p>My projects.</p>
+  <div class="project-grid">
+    {projects.map((project, index) => <ProjectCard {project} priority={index === 0} headingLevel={2} />)}
+  </div>
 </BaseLayout>

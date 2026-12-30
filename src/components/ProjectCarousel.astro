@@ -1,0 +1,118 @@
+---
+import type { Project } from '../lib/projects';
+import ProjectCard from './ProjectCard.astro';
+import { BUFFER_CYCLES } from '../lib/carousel-loop';
+interface Props { projects: Project[] }
+const { projects } = Astro.props;
+const canLoop = projects.length > 1;
+---
+{projects.length > 0 && <section class="selected-projects" aria-labelledby="selected-heading">
+  <div class="section-head">
+    <h2 id="selected-heading">Selected projects</h2>
+    <a class="all-projects-button" href="/projects/">All projects</a>
+  </div>
+  <div class="carousel" data-carousel>
+    <div class="carousel-track" tabindex="0" role="region" aria-label="Selected projects carousel">
+      {canLoop && Array.from({ length: BUFFER_CYCLES }, () => projects.map(project => <div class="carousel-slide" data-copy="before" aria-hidden="true"><ProjectCard {project} duplicate /></div>))}
+      {projects.map((project, index) => <div class="carousel-slide"><ProjectCard {project} priority={index === 0} /></div>)}
+      {canLoop && Array.from({ length: BUFFER_CYCLES }, () => projects.map(project => <div class="carousel-slide" data-copy="after" aria-hidden="true"><ProjectCard {project} duplicate /></div>))}
+    </div>
+    <div class="carousel-indicators" aria-label="Choose a project" hidden>
+      {projects.map((project, index) => (
+        <button type="button" class="carousel-dot" aria-label={`Show ${project.data.title}`} aria-current={index === 0 ? 'true' : undefined}><span></span></button>
+      ))}
+    </div>
+  </div>
+</section>}
+
+<script>
+  import { logicalIndex, centerIndex, nearestCopy } from '../lib/carousel-loop';
+
+  for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = carousel.querySelector<HTMLElement>('.carousel-track')!;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('.carousel-slide'));
+    const indicators = carousel.querySelector<HTMLElement>('.carousel-indicators')!;
+    const dots = Array.from(indicators.querySelectorAll<HTMLButtonElement>('button'));
+    const count = dots.length;
+    if (!count) continue;
+    const looping = count > 1;
+    indicators.hidden = !looping;
+    carousel.classList.add('is-enhanced');
+    if (looping) carousel.classList.add('is-looping');
+
+    let active = 0;
+    let physical = looping ? centerIndex(0, count) : 0;
+    let pending = false;
+    let settleTimer: number | undefined;
+    let touching = false;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const position = (i: number) => slides[i].offsetLeft - slides[0].offsetLeft;
+
+    function goTo(index: number, instant = false) {
+      track.scrollTo({ left: position(index), behavior: instant || reducedMotion.matches ? 'auto' : 'smooth' });
+    }
+    function sync() {
+      pending = false;
+      physical = slides.reduce((best, _, i) =>
+        Math.abs(position(i) - track.scrollLeft) < Math.abs(position(best) - track.scrollLeft) ? i : best, 0);
+      active = logicalIndex(physical, count);
+      dots.forEach((dot, i) => { if (i === active) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
+    }
+    function settle() {
+      if (touching || !looping) return;
+      sync();
+      const destination = centerIndex(physical, count);
+      if (physical !== destination) {
+        // Both positions have identical neighbors; only the offset changes.
+        // Move without animation after the swipe has finished.
+        goTo(destination, true);
+        physical = destination;
+      }
+    }
+    function scheduleSettle() {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settle, 180);
+    }
+    track.addEventListener('scroll', () => {
+      if (!pending) { pending = true; requestAnimationFrame(sync); }
+      if (!('onscrollend' in track)) scheduleSettle();
+    }, { passive: true });
+    if ('onscrollend' in track) track.addEventListener('scrollend', settle);
+    track.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    const onTouchEnd = () => { touching = false; if (!('onscrollend' in track)) scheduleSettle(); };
+    track.addEventListener('touchend', onTouchEnd, { passive: true });
+    track.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => {
+      sync();
+      goTo(looping ? nearestCopy(i, physical, count) : i);
+    }));
+    track.addEventListener('keydown', event => {
+      if (event.target !== track) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        if (!looping) return;
+        sync();
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        if (physical + step < 0 || physical + step >= slides.length) {
+          physical = centerIndex(physical, count);
+          goTo(physical, true);
+        }
+        goTo(physical + step);
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        const target = event.key === 'Home' ? 0 : count - 1;
+        goTo(looping ? nearestCopy(target, physical, count) : target);
+      }
+    });
+    let lastWidth = track.clientWidth;
+    new ResizeObserver(() => {
+      if (track.clientWidth === lastWidth) return;
+      lastWidth = track.clientWidth;
+      goTo(looping ? centerIndex(active, count) : active, true);
+      sync();
+    }).observe(track);
+    goTo(physical, true);
+    sync();
+  }
+</script>

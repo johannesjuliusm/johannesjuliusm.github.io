@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import { allProjects, type Project } from '../../lib/projects';
+export async function getStaticPaths() {
+  const projects = await allProjects();
+  return projects.map(project => ({ params: { id: project.id }, props: { project } }));
+}
+const { project } = Astro.props as { project: Project };
+const { Content } = await render(project);
+---
+<BaseLayout title={project.data.title} description={project.data.description} customHeading>
+  <a class="back-link" href="/projects/">All projects</a>
+  <h1>{project.data.title}</h1>
+  <p class="project-lead prose">{project.data.description}</p>
+  <div class="detail-media"><ProjectMedia {project} priority /></div>
+  <div class="prose"><Content /></div>
+</BaseLayout>

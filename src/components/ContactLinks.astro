@@ -1,0 +1,14 @@
+---
+// Replace these empty values with your actual URLs and email address.
+const links = [
+  { label: 'LinkedIn', icon: 'linkedin', href: '' },
+  { label: 'YouTube', icon: 'youtube', href: '' },
+  { label: 'Email', icon: 'mail', href: '' },
+];
+---
+<div class="contact-links" aria-label="Contact and external profiles">
+  {links.map(({ label, icon, href }) => href ?
+    <a href={href}><span class:list={['contact-icon', icon]} aria-hidden="true">{icon === 'linkedin' && 'in'}</span>{label}</a> :
+    <span class="contact-item" title="Link to be provided"><span class:list={['contact-icon', icon]} aria-hidden="true">{icon === 'linkedin' && 'in'}</span>{label}</span>
+  )}
+</div>
