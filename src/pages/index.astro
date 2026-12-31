@@ -5,15 +5,31 @@ import ContactLinks from '../components/ContactLinks.astro';
 import { featuredProjects } from '../lib/projects';
 const projects = await featuredProjects();
 ---
-<BaseLayout title="About" description="About Your Name." customHeading>
+<BaseLayout title="About" description="About JJM." customHeading>
   <section class="intro" aria-labelledby="about">
-    <h1 id="about">About</h1>
+    <h1 id="about" class="about-heading">About</h1>
+
+    <div class="profile-photo">
+      <p>Space for a photo. If you know someone who takes good snaps, let me know.</p>
+    </div>
     <div class="intro-copy">
-      <p>[A concise introduction to who you are, what you do and what drives your work.]</p>
-      <p>[A short second paragraph, if needed, to give context to the ideas and interests connecting your work.]</p>
+      <p>Cognitive neuroscientist</p>
+      <p>
+        I trained as a cognitive neuroscientist with a specialization on children's brain development 
+        at Max Planck School of Cognition, Charité, University College London and Humboldt-Universität zu Berlin. 
+        So, I know how to solve problems (like finding an apartment in a new city every second year), can write software for custom projects (like this website) 
+        and realized that insights come in moments offline (like on long bike rides).
+      </p>
       <ContactLinks />
     </div>
   </section>
   <ProjectCarousel {projects} />
+
+  <section class="about-more prose">
+    <h2>This website is a work in progress</h2>
+
+    <p>This website is growing, just like Oscar. Visit him <a href="/oscar/">here</a>.</p>
+  </section>
+
   <ContactLinks slot="footer" />
 </BaseLayout>

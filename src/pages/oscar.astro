@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const egg = `
+                                      #
+                                   #  #
+                                   #  #
+                                    # #
+                                     ##
+                                      #  #
+             .--- .                   # #
+           .'      '.                 ##
+          |         |                  #
+          |         |                  #
+           '.___ . '                   #
+                                      #
+   .  . , .  : .   .  , .   .  . :  .   .
+ . , . :  . . ,  . : .  , .  . , .  : .  .
+   .  .  , .  .  : .  .   , .  .  .   .
+`;
+---
+
+<BaseLayout title="Oscar" description="Oscar." customHeading>
+  <section class="oscar">
+    <h1 class="oscar-intro">This is Oscar. He's still in his egg, about to hatch. Come back later and visit him to see him grow...</h1>
+
+    <pre class="oscar-egg" role="img" aria-label="An egg drawn in ASCII art">{egg}</pre>
+  </section>
+</BaseLayout>

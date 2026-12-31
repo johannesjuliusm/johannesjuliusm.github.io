@@ -15,9 +15,13 @@ const year = Astro.params.year!;
 const { Content } = await render(review);
 ---
 
-<BaseLayout title={year} description={`Things I'm thankful for in ${year}.`}>
+<BaseLayout title={`100 Dinge, die ${year} für mich geprägt haben.`} description={`The tings that made my ${year}.`}>
   <div class="year-review">
-    <p>Things I'm thankful for.</p>
+    <p>Mein ganz persönlicher Jahresrückblick.</p>
+    <p>
+      2026 war ein besonderes Jahr für mich. Hier sind 100 Dinge, die mein Jahr geprägt haben 
+      und für die ich dankbar bin (in keiner besonderen Reihenfolge).
+    </p>
     <Content />
   </div>
 </BaseLayout>
